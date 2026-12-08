@@ -1,0 +1,59 @@
+name: Security audit and report
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'package.json'
+      - 'package-lock.json'
+      - 'packages/**/package.json'
+  schedule:
+    - cron: '0 3 * * 1'
+
+permissions:
+  contents: read
+  issues: write
+
+jobs:
+  npm-audit:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Run npm audit
+        id: audit
+        shell: bash
+        run: |
+          mkdir -p artifacts
+          npm audit --json > artifacts/npm-audit.json || true
+          node scripts/render-security-report.mjs
+
+      - name: Upload security audit report
+        uses: actions/upload-artifact@v4
+        with:
+          name: security-audit-report-${{ github.run_number }}
+          path: |
+            artifacts/npm-audit.json
+            artifacts/security-audit-report.md
+          retention-days: 30
+
+      - name: Open or update security issue on high/critical findings
+        if: steps.audit.outputs.has_high_or_critical == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          EXISTING=$(gh issue list --repo "$REPOSITORY" --state open --search "Security Audit Report in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$EXISTING" ]; then
+            gh issue comment "$EXISTING" --repo "$REPOSITORY" --body-file artifacts/security-audit-report.md
+          else
+            gh issue create --repo "$REPOSITORY" --title "[Security] Security Audit Report: high/critical vulnerabilities detected" --body-file artifacts/security-audit-report.md --label "type: bug" --label "area: ci"
+          fi

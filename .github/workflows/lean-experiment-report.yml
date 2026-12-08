@@ -1,0 +1,31 @@
+name: Lean Startup weekly experiment report
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 4 * * 1'
+
+permissions:
+  contents: read
+
+jobs:
+  experiment-report:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Generate experiment metrics and report
+        run: node scripts/run-lean-experiment.mjs
+
+      - name: Upload experiment artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: lean-experiment-report-${{ github.run_number }}
+          path: artifacts/lean-experiment/
+          retention-days: 30

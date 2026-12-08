@@ -1,33 +1,34 @@
 # OSS 부산 잔여자재 재사용 지도
 
-`OSS_BusanReuseMap`은 부산 센텀시티 일반산업단지를 시범 지역으로 삼아 산업단지에서 발생하는 잔여자재와 필요한 자재를 연결하는 공모전 MVP입니다.
+`OSS_BusanReuseMap`은 부산 센텀시티 일반산업단지를 시범 지역으로 삼아 산업단지에서 발생하는 잔여자재와 필요한 자재를 연결하는 오픈소스 MVP입니다.
 
-현재 저장소에는 프로젝트 관리, 협업 문서화, CI/CD, DORA 측정, Workflow 최적화 파이프라인이 구축되어 있습니다. 서비스 화면과 매칭 결과는 실제 기업 데이터가 확보·검증되기 전까지 시제품 상태로 취급합니다.
+현재 저장소에는 프로젝트 관리, 협업 문서화, CI/CD, Workflow 최적화, GitHub Packages·Docker·보안 자동화, 멀티 플랫폼 배포, Feature Flags·A/B 테스트·Canary 롤아웃, Shift-Left TDD·E2E 테스트, Lean Startup 실험 체계가 모두 구축되어 있습니다. 서비스 화면과 실험 데이터는 실제 기업 데이터가 확보·검증되기 전까지 시제품 상태로 취급합니다.
+
+## DORA 메트릭 대시보드
+
+![DORA Metrics Dashboard](docs/assets/dora-dashboard.svg)
+
+실시간 수집 결과는 [DORA Actions Workflow](https://github.com/kdongyu01/OSS_BusanReuseMap/actions/workflows/dora.yml)에서, 캐시 최적화 결과는 [CI optimization Workflow](https://github.com/kdongyu01/OSS_BusanReuseMap/actions/workflows/ci-optimization.yml)의 Artifact에서 확인할 수 있습니다.
 
 ## 구축된 엔지니어링 체계
 
-- **서비스 MVP:** 부산 센텀시티 일반산업단지의 잔여자재 등록, 지도·목록 탐색, 조건 기반 재사용 후보 매칭
-- **프로젝트 관리:** GitHub Issues 템플릿, 라벨, `Foundation`·`MVP` Milestone, [GitHub Projects 칸반 보드](https://github.com/users/kdongyu01/projects/5)
-- **협업·문서화:** GitHub Flow, Conventional Commits, [PR 리뷰 가이드](docs/review-guide.md), [GitHub Wiki](https://github.com/kdongyu01/OSS_BusanReuseMap/wiki)
-- **CI/CD·최적화:** Node/OS Matrix 테스트, GitHub Pages 배포, Composite Action·Reusable Workflow, npm 캐시 벤치마크
-- **DORA 메트릭:** 4대 지표 자동 수집, HTML 대시보드, Markdown 주간 보고서 생성
+- **서비스 MVP:** 부산 센텀시티 일반산업단지의 잔여자재 등록, 지도(GeoJSON)·목록 탐색, 조건 기반 재사용 후보 매칭
+- **프로젝트 관리:** GitHub Issues 템플릿(Bug/Feature/Experiment), 라벨, `Foundation`·`MVP` Milestone, [GitHub Projects 칸반 보드](https://github.com/users/kdongyu01/projects/5)
+- **협업·문서화:** GitHub Flow, Conventional Commits, [PR 리뷰 가이드](docs/review-guide.md), [GitHub Wiki](https://github.com/kdongyu01/OSS_BusanReuseMap/wiki), ADR, SLA 주간 요약
+- **CI/CD·최적화:** Node/OS Matrix 테스트, Composite Action·Reusable Workflow, npm 캐시 벤치마크(76.07% 단축), 선택적 배포
+- **패키지·Docker·보안:** `@kdongyu01/oss-busan-reuse-utils` GitHub Packages, 멀티스테이지 `Dockerfile` + GHCR 자동 빌드·푸시, Dependabot 정책 및 `npm audit` 보안 스캔 자동화
+- **멀티 플랫폼 배포:** [GitHub Pages](https://kdongyu01.github.io/OSS_BusanReuseMap/), PR 프리뷰, Vercel/Netlify 설정, GCP Cloud Run 컨테이너 배포 및 `/health` 헬스체크
+- **Feature Flags·점진적 배포:** 4개 Feature Flag, 결정론적 A/B 테스트 및 이벤트 추적, Canary 1%→10%→50%→100% 롤아웃 및 자동 롤백
+- **Shift-Left 테스트:** Vitest 단위 테스트(커버리지 80% 이상 임계치 강제), TDD 핵심 기능 5개+, 레거시 파서 리팩토링, Playwright E2E
+- **Lean Startup 실험:** LLM 기반 10인 페르소나 시나리오 평가, 2주 A/B 테스트 지표 분석, Pivot/Persevere ADR
 
-## 목표
-
-- 잔여자재 정보를 지도와 목록으로 확인
-- 필요한 자재의 조건으로 후보를 필터링
-- 자재의 종류, 상태, 수량, 위치를 기준으로 재사용 후보 제안
-
-## 개발
+## 개발 및 검증
 
 ```bash
 npm install
 npm run dev
-```
-
-빌드 검증:
-
-```bash
+npm run lint
+npm run test:coverage
 npm run build
 ```
 
@@ -42,11 +43,14 @@ npm run build
 - [DORA 측정 설계](docs/dora.md)
 - [Workflow 최적화 리포트](docs/ci-optimization.md)
 - [Project 지표 설계](docs/project-metrics.md)
-- [ADR 목록](docs/adr/README.md)
+- [ADR 목록](docs/adr/README.md) · [ADR-0002 Persevere 결정](docs/adr/0002-pivot-or-persevere.md)
 - [라이선스·Inner Source 로드맵](docs/license-and-innersource.md)
 - [Discussions 운영안](docs/discussions.md)
-
-DORA 결과는 [DORA Actions Workflow](https://github.com/kdongyu01/OSS_BusanReuseMap/actions/workflows/dora.yml)에서, 캐시 최적화 결과는 [CI optimization Workflow](https://github.com/kdongyu01/OSS_BusanReuseMap/actions/workflows/ci-optimization.yml)의 Artifact에서 확인할 수 있습니다.
+- [GitHub Packages·Docker·보안 자동화](docs/github-packages.md)
+- [멀티 플랫폼 배포 전략](docs/multi-platform-deployment.md)
+- [Feature Flags·A/B·Canary 롤아웃](docs/feature-flags-and-rollout.md)
+- [Shift-Left 테스트 자동화](docs/shift-left-testing.md)
+- [Lean Startup 실험 보고서](docs/lean-startup-experiment.md)
 
 ## 데이터 원칙
 

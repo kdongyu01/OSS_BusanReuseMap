@@ -6,7 +6,9 @@ Project 이름: `OSS_BusanReuseMap MVP`
 
 실제 Project: https://github.com/users/kdongyu01/projects/5
 
-저장소에 연결된 공개 Project이며, 현재 초기 백로그 Issue 10개가 `To Do` 상태로 등록되어 있습니다.
+저장소에 연결된 공개 Project이며, 초기 백로그 Issue 10개(#5~#14)가 등록되어 있습니다. 현재 `Foundation` 마일스톤의 #5, #13, #14 3건은 `Done`(종료), `MVP` 마일스톤 7건은 진행 대기(`To Do`) 상태로 관리 중입니다.
+
+> 참고: GitHub Project 기본 `Status` 필드 외에 5단계 칸반 운영을 위한 커스텀 `Workflow` 필드(`Backlog` / `To Do` / `In Progress` / `Review` / `Done`)를 보드 컬럼 기준으로 사용합니다.
 
 보드 상태:
 

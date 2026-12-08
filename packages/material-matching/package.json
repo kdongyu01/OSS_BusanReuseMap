@@ -1,9 +1,20 @@
 {
   "name": "@kdongyu01/oss-busan-reuse-utils",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Utilities for matching reusable industrial surplus materials",
   "type": "module",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kdongyu01/OSS_BusanReuseMap.git",
+    "directory": "packages/material-matching"
+  },
+  "publishConfig": {
+    "registry": "https://npm.pkg.github.com"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
   "files": ["src", "README.md"],
   "exports": {
     ".": "./src/index.js"

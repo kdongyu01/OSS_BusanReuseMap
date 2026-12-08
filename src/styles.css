@@ -1,9 +1,7 @@
 :root {
+  font-family: 'Pretendard', 'Noto Sans KR', system-ui, sans-serif;
   color: #17231d;
-  background: #e8eee8;
-  font-family: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
-  font-synthesis: none;
-  text-rendering: optimizeLegibility;
+  background: #eef2ec;
 }
 
 * {
@@ -12,75 +10,160 @@
 
 body {
   margin: 0;
-  min-width: 320px;
+  padding: 24px;
 }
 
 .app-shell {
+  max-width: 1040px;
+  margin: 0 auto;
   display: grid;
-  min-height: 100vh;
-  place-items: center;
-  padding: 32px;
-  background: radial-gradient(circle at 20% 10%, #f6f1dd 0 18%, transparent 42%), #e8eee8;
+  gap: 20px;
 }
 
-.hero {
-  width: min(720px, 100%);
-  padding: clamp(32px, 8vw, 88px);
-  border: 1px solid #b8c5ba;
-  background: #fbfcf8;
-  box-shadow: 16px 16px 0 #b6c8b5;
+.hero,
+.panel {
+  background: #ffffff;
+  border: 1px solid #c8d2c7;
+  border-radius: 12px;
+  padding: 20px 24px;
 }
 
 .eyebrow {
-  margin: 0 0 20px;
-  color: #286147;
-  font-size: 0.8rem;
-  font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  margin: 0 0 6px;
+  font-size: 0.85rem;
+  color: #3f6b53;
+  font-weight: 600;
 }
 
-h1 {
-  max-width: 580px;
-  margin: 0;
-  font-size: clamp(2.4rem, 7vw, 5rem);
-  line-height: 0.98;
-  letter-spacing: -0.04em;
+h1,
+h2 {
+  margin: 0 0 12px;
 }
 
 .summary {
-  max-width: 520px;
-  margin: 28px 0 0;
-  color: #53625a;
-  font-size: 1.1rem;
-  line-height: 1.7;
+  margin: 0 0 16px;
+  color: #4b5850;
 }
 
-.status {
+.status-bar,
+.controls-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+}
+
+.status,
+.badge {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  margin-top: 40px;
-  padding: 10px 14px;
-  border: 1px solid #b8c5ba;
-  color: #286147;
-  font-size: 0.9rem;
-  font-weight: 700;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #eef5f0;
+  border: 1px solid #c3d9ca;
+  font-size: 0.85rem;
 }
 
 .status-dot {
-  width: 10px;
-  height: 10px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
-  background: #e07a42;
+  background: #1c8c54;
 }
 
-@media (max-width: 560px) {
-  .app-shell {
-    padding: 20px;
-  }
+.toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.9rem;
+}
 
-  .hero {
-    box-shadow: 8px 8px 0 #b6c8b5;
-  }
+input,
+select,
+button {
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #b8c4ba;
+  font-size: 0.9rem;
+}
+
+.primary-btn {
+  background: #1f6f4a;
+  color: #ffffff;
+  border-color: #1f6f4a;
+  cursor: pointer;
+}
+
+.secondary-btn {
+  background: #f4f7f5;
+  color: #17231d;
+  cursor: pointer;
+}
+
+.map-preview {
+  margin-top: 14px;
+  padding: 14px;
+  background: #f5f8f5;
+  border: 1px dashed #8da896;
+  border-radius: 10px;
+}
+
+.map-pins {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 10px;
+}
+
+.pin {
+  background: #ffffff;
+  border: 1px solid #c8d2c7;
+  border-radius: 999px;
+  padding: 4px 10px;
+  font-size: 0.82rem;
+}
+
+.material-grid {
+  list-style: none;
+  padding: 0;
+  margin: 16px 0 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 14px;
+}
+
+.treatment-grid .material-card {
+  border-color: #1f6f4a;
+  box-shadow: 0 2px 8px rgba(31, 111, 74, 0.08);
+}
+
+.material-card {
+  border: 1px solid #d1dbd2;
+  border-radius: 10px;
+  padding: 16px;
+  display: grid;
+  gap: 8px;
+}
+
+.card-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.score-badge {
+  background: #dff3e6;
+  color: #155738;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+
+.error-text {
+  color: #b42318;
+  margin-top: 10px;
+  font-size: 0.88rem;
 }

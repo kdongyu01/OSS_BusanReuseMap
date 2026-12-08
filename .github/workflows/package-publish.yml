@@ -27,8 +27,10 @@ jobs:
           registry-url: https://npm.pkg.github.com
           scope: '@kdongyu01'
 
-      - name: Validate package
-        run: npm pack --dry-run
+      - name: Test and validate package
+        run: |
+          npm test
+          npm pack --dry-run
 
       - name: Publish package
         run: npm publish --registry=https://npm.pkg.github.com

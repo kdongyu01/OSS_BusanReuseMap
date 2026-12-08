@@ -1,0 +1,27 @@
+name: Experiment Hypothesis
+description: Lean Startup 가설 및 A/B 테스트 실험 항목을 등록합니다.
+title: "[Experiment] "
+labels:
+  - "type: feature"
+  - "data: synthetic"
+body:
+  - type: textarea
+    id: hypothesis
+    attributes:
+      label: 실험 가설
+      description: "우리가 [변경]을 하면 [대상 사용자]의 [핵심 지표]가 [목표치]만큼 개선될 것이다."
+    validations:
+      required: true
+  - type: input
+    id: flag
+    attributes:
+      label: 연결된 Feature Flag
+      placeholder: "예: abMatchCardLayout"
+    validations:
+      required: true
+  - type: textarea
+    id: metrics
+    attributes:
+      label: 성공 기준 및 중단(Rollback) 기준
+    validations:
+      required: true

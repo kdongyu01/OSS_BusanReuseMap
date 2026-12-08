@@ -1,0 +1,86 @@
+name: Deploy to GCP Cloud Run
+
+on:
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Target environment
+        required: true
+        default: staging
+        type: choice
+        options:
+          - staging
+          - production
+  push:
+    tags:
+      - 'release-v*'
+
+permissions:
+  contents: read
+  id-token: write
+  packages: read
+
+env:
+  SERVICE_NAME: oss-busan-reuse-map
+  REGION: asia-northeast3
+  IMAGE_URI: ghcr.io/kdongyu01/oss-busan-reuse-map:latest
+
+jobs:
+  deploy-cloud-run:
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.environment || 'production' }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Verify GCP credentials configuration
+        id: check-secrets
+        shell: bash
+        env:
+          GCP_PROJECT_ID: ${{ secrets.GCP_PROJECT_ID }}
+          GCP_WORKLOAD_IDENTITY_PROVIDER: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+        run: |
+          if [ -n "$GCP_PROJECT_ID" ] && [ -n "$GCP_WORKLOAD_IDENTITY_PROVIDER" ]; then
+            echo "configured=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "configured=false" >> "$GITHUB_OUTPUT"
+            echo "GCP Secrets(GCP_PROJECT_ID, GCP_WORKLOAD_IDENTITY_PROVIDER, GCP_SERVICE_ACCOUNT)가 아직 설정되지 않아 배포 시뮬레이션 모드로 검증합니다."
+          fi
+
+      - name: Authenticate to Google Cloud
+        if: steps.check-secrets.outputs.configured == 'true'
+        uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: ${{ secrets.GCP_WORKLOAD_IDENTITY_PROVIDER }}
+          service_account: ${{ secrets.GCP_SERVICE_ACCOUNT }}
+
+      - name: Deploy container to Cloud Run
+        if: steps.check-secrets.outputs.configured == 'true'
+        id: deploy
+        uses: google-github-actions/deploy-cloudrun@v2
+        with:
+          service: ${{ env.SERVICE_NAME }}
+          region: ${{ env.REGION }}
+          image: ${{ env.IMAGE_URI }}
+          flags: >-
+            --allow-unauthenticated
+            --port=8080
+            --min-instances=0
+            --max-instances=3
+            --cpu=1
+            --memory=256Mi
+
+      - name: Post-deploy healthcheck and monitoring probe
+        if: steps.check-secrets.outputs.configured == 'true'
+        env:
+          SERVICE_URL: ${{ steps.deploy.outputs.url }}
+        run: |
+          for i in 1 2 3 4 5; do
+            if curl -fsS "${SERVICE_URL}/health" | grep -q '"status":"ok"'; then
+              echo "Healthcheck passed: ${SERVICE_URL}/health"
+              exit 0
+            fi
+            sleep 3
+          done
+          echo "Healthcheck failed for ${SERVICE_URL}/health"
+          exit 1

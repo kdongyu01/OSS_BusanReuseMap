@@ -1,0 +1,50 @@
+name: PR Preview Deployment
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, closed]
+
+permissions:
+  contents: read
+  pull-requests: write
+
+jobs:
+  preview-build:
+    if: github.event.action != 'closed'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: ./.github/actions/setup-node-deps
+        with:
+          node-version: 22
+          npm-cache: true
+
+      - name: Build PR preview bundle
+        env:
+          VITE_APP_ENV: preview
+          VITE_PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: npm run build
+
+      - name: Upload PR preview artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: pr-preview-${{ github.event.pull_request.number }}
+          path: dist/
+          retention-days: 7
+
+      - name: Comment PR preview status
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          REPOSITORY: ${{ github.repository }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          BODY="### PR 프리뷰 빌드 완료 (#${PR_NUMBER})
+          - 미리보기 아티팩트: \`pr-preview-${PR_NUMBER}\`
+          - 실행 내역: ${RUN_URL}
+          - 운영 라이브 URL: https://kdongyu01.github.io/OSS_BusanReuseMap/
+          - Vercel/Netlify 연동 시 \`vercel.json\` 및 \`netlify.toml\` 설정으로 PR별 독립 프리뷰 URL이 자동 발급됩니다."
+          gh pr comment "$PR_NUMBER" --repo "$REPOSITORY" --body "$BODY"
