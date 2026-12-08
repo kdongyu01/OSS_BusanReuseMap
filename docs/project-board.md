@@ -1,6 +1,6 @@
-# GitHub Project 운영안
+# 프로젝트 칸반 보드 운영안
 
-## Project 설정
+## 프로젝트 설정
 
 Project 이름: `OSS_BusanReuseMap MVP`
 

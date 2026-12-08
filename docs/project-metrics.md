@@ -1,4 +1,4 @@
-# GitHub Project 지표
+# 프로젝트 운영 지표
 
 `.github/workflows/project-metrics.yml`은 GitHub Issue와 Milestone 기록을 이용해 프로젝트 운영 지표를 산출합니다.
 

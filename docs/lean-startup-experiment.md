@@ -1,4 +1,4 @@
-# Lean Startup 실험 파이프라인 보고서
+# 린 스타트업 실험 파이프라인 보고서
 
 ## 1. 목적과 범위
 
@@ -17,7 +17,7 @@
 - 시나리오에서 반복적으로 나온 가설: 모바일 현장 입력, 사진 첨부, 단위 선택 다양화, 절감 효과 추정, 권역 확장, 연락·상차 안내
 - 위 항목은 **실제 사용자 검증이 필요한 가설**이며 확정된 요구사항이 아닙니다.
 
-## 3. Feature Flag 기반 A/B 테스트 파이프라인
+## 3. 기능 플래그 기반 A/B 테스트 파이프라인
 
 - 실험 플래그: `abMatchCardLayout` (`control` vs `treatment`), 플래그가 꺼지면 항상 `control`로 표시합니다.
 - 결과 리포트(`ab-test-2weeks.json`, `ab-test-report.md`)는 `lean-experiment-report.yml` 실행 후 Actions Artifact로 제공되며 `data_origin: simulation`이 표시됩니다.

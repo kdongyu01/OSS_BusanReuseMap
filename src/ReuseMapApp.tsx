@@ -156,7 +156,7 @@ export function App() {
       </header>
 
       <section className="panel" aria-label="Feature Flags 및 사용자 컨텍스트">
-        <h2>Feature Flags & 실험 제어</h2>
+        <h2>기능 플래그 및 실험 제어</h2>
         <div className="controls-row">
           <label>
             사용자 ID:

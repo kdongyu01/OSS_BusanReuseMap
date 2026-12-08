@@ -1,4 +1,4 @@
-# GitHub Discussions 운영안
+# 깃허브 토론(Discussions) 운영안
 
 ## 카테고리
 
