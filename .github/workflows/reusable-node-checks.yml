@@ -51,7 +51,7 @@ jobs:
 
       - name: Upload benchmark timing
         if: inputs.benchmark-name != ''
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ci-timing-${{ inputs.benchmark-name }}
           path: ci-timing.json

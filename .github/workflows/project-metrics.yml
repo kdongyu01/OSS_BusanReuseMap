@@ -36,7 +36,7 @@ jobs:
         run: node scripts/render-project-metrics.mjs
 
       - name: Upload Project metrics
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: project-metrics-${{ github.run_number }}
           path: artifacts/

@@ -47,7 +47,7 @@ jobs:
         run: node scripts/render-dora-report.mjs
 
       - name: Upload DORA report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: dora-report-${{ github.run_number }}
           path: artifacts/

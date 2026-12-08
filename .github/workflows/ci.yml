@@ -76,7 +76,7 @@ jobs:
         run: echo "Deployment secret is configured without exposing its value."
 
       - name: Upload build artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: vite-dist
           path: dist/
