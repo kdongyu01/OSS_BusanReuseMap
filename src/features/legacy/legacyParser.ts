@@ -5,9 +5,34 @@ export interface LegacyMaterialRow {
   district: string
 }
 
+function splitCsvLine(line: string): string[] {
+  const result: string[] = []
+  let current = ''
+  let inQuotes = false
+
+  for (let i = 0; i < line.length; i += 1) {
+    const ch = line[i]
+    if (ch === '"') {
+      if (inQuotes && line[i + 1] === '"') {
+        current += '"'
+        i += 1
+      } else {
+        inQuotes = !inQuotes
+      }
+    } else if (ch === ',' && !inQuotes) {
+      result.push(current.trim())
+      current = ''
+    } else {
+      current += ch
+    }
+  }
+  result.push(current.trim())
+  return result
+}
+
 /**
  * 레거시 CSV 문자열 파서 (리팩토링 버전)
- * - 빈 줄, 앞뒤 공백, 헤더 행, 잘못된 수량 행을 안전하게 필터링합니다.
+ * - 빈 줄, 앞뒤 공백, 헤더 행, 따옴표 내부 쉼표, 잘못된 수량 행을 안전하게 처리합니다.
  */
 export function parseLegacyMaterialCsv(csvText: string): LegacyMaterialRow[] {
   if (!csvText || !csvText.trim()) return []
@@ -19,7 +44,7 @@ export function parseLegacyMaterialCsv(csvText: string): LegacyMaterialRow[] {
 
   const rows: LegacyMaterialRow[] = []
   for (const line of lines) {
-    const cols = line.split(',').map((part) => part.trim())
+    const cols = splitCsvLine(line)
     if (cols.length < 4) continue
     if (cols[0].toLowerCase() === 'name' && cols[1].toLowerCase() === 'type') continue
 

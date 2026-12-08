@@ -18,6 +18,17 @@ describe('legacy CSV parser refactoring safety', () => {
     ])
   })
 
+  it('preserves commas and escaped quotes inside quoted CSV fields', () => {
+    const csv = [
+      'name,type,quantity,district',
+      '"아연 ""특수"" 각관",steel,12,"센텀시티, 해운대구"',
+    ].join('\n')
+
+    expect(parseLegacyMaterialCsv(csv)).toEqual([
+      { name: '아연 "특수" 각관', type: 'steel', quantity: 12, district: '센텀시티, 해운대구' },
+    ])
+  })
+
   it('returns empty array for empty input', () => {
     expect(parseLegacyMaterialCsv('')).toEqual([])
     expect(parseLegacyMaterialCsv('   \n  ')).toEqual([])
