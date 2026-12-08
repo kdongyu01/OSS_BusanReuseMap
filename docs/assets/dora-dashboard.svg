@@ -1,6 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="944" height="252" viewBox="0 0 944 252">
   <rect width="944" height="252" rx="14" fill="#eef2ec" />
-  <text x="32" y="42" font-size="22" font-weight="bold" fill="#17231d" font-family="Arial, sans-serif">DORA Metrics Dashboard — kdongyu01/OSS_BusanReuseMap</text>
+  <text x="32" y="42" font-size="22" font-weight="bold" fill="#17231d" font-family="Arial, sans-serif">DORA 지표 대시보드 — kdongyu01/OSS_BusanReuseMap</text>
   <text x="32" y="68" font-size="12" fill="#5f6b63" font-family="Arial, sans-serif">Window: last 30 days · Generated: 2026-12-08T18:35:50.504Z</text>
   
   <g transform="translate(32, 92)">

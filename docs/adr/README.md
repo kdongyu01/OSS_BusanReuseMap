@@ -1,4 +1,4 @@
-# Architecture Decision Records
+# 아키텍처 결정 기록 (ADR)
 
 ADR(Architecture Decision Record)은 중요한 기술 결정을 짧게 기록하는 문서입니다.
 

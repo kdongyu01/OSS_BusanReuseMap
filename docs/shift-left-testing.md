@@ -1,4 +1,4 @@
-# Shift-Left 테스트 자동화 및 TDD 기록
+# 시프트 레프트 테스트 자동화 및 TDD 기록
 
 ## 1. 단위 테스트 및 80% 이상 커버리지
 
@@ -24,7 +24,7 @@
 - 대상: `src/features/legacy/legacyParser.ts` (`legacyParser.test.ts`)
 - 빈 줄, 헤더 행, 컬럼 누락, 0 이하 수량 등 경계값 테스트를 먼저 보강한 뒤 리팩토링을 수행해 동작 안정성을 검증했습니다.
 
-## 4. Playwright E2E 테스트 (선택)
+## 4. 종단간(E2E) 테스트 (선택)
 
 - 설정: `playwright.config.ts` (`screenshot: 'only-on-failure'`, `trace: 'retain-on-failure'`)
 - 시나리오: `e2e/reuse-map.spec.ts` (자재 유형 필터링 → 매칭 요청 → 신규 자재 등록 확인)

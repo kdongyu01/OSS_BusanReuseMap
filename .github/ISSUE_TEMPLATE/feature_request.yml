@@ -1,6 +1,6 @@
-name: Feature
+name: 기능 제안
 description: 서비스 기능 또는 개발 작업을 제안합니다.
-title: "[Feature] "
+title: "[기능] "
 labels:
   - "type: feature"
 body:

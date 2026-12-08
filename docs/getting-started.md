@@ -1,4 +1,4 @@
-# Getting Started
+# 시작하기
 
 ## 요구사항
 

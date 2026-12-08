@@ -9,7 +9,7 @@
 | GitHub Container Registry (GHCR) | 컨테이너 이미지 빌드·스모크테스트·배포 | `Dockerfile`, `.github/workflows/docker-publish.yml` | `ghcr.io/kdongyu01/oss-busan-reuse-map` |
 | Google Cloud Run (GCP) | 서버리스 컨테이너 프로덕션 배포 | `.github/workflows/deploy-cloud-run.yml` | 서울 리전(`asia-northeast3`), `/health` |
 
-## 2. Docker 기반 배포 파이프라인 전략
+## 2. 도커 기반 배포 파이프라인 전략
 
 1. **멀티스테이지 빌드**: `node:22-alpine`에서 `npm ci` + `npm run build`를 실행하고, 최종 런타임 이미지는 `nginx:1.27-alpine`에 정적 번들(`dist/`)만 복사해 이미지 크기를 최소화합니다.
 2. **컨테이너 스모크 테스트**: GHCR 푸시 전 CI 러너에서 컨테이너를 기동해 `/health`와 `/` 응답을 검증합니다.

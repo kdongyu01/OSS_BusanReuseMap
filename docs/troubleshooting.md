@@ -1,4 +1,4 @@
-# Troubleshooting
+# 문제 해결 가이드
 
 ## `npm install`이 실패하는 경우
 
