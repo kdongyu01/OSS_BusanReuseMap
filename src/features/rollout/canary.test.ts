@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { evaluateCanaryStage } from './canary'
 
-describe('canary rollout and auto rollback (Week 11 optional)', () => {
+describe('canary rollout and auto rollback', () => {
   it('promotes 1 -> 10 -> 50 -> 100 when health metrics are healthy', () => {
     const healthy = { errorRatePercent: 0.4, p95LatencyMs: 180, healthcheckOk: true }
     expect(evaluateCanaryStage(1, healthy)).toMatchObject({ action: 'promote', nextStage: 10 })

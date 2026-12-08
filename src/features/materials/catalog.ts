@@ -121,7 +121,14 @@ export function validateMaterialInput(input: NewMaterialInput): ValidationResult
   if (!input.district || input.district.trim().length === 0) {
     errors.push('산업단지 또는 지역명을 입력해야 합니다.')
   }
-  if (input.lat < 34.8 || input.lat > 35.4 || input.lng < 128.7 || input.lng > 129.4) {
+  if (
+    !Number.isFinite(input.lat) ||
+    !Number.isFinite(input.lng) ||
+    input.lat < 34.8 ||
+    input.lat > 35.4 ||
+    input.lng < 128.7 ||
+    input.lng > 129.4
+  ) {
     errors.push('부산권 좌표 범위를 벗어났습니다.')
   }
   if (!input.isPublic) {
@@ -138,7 +145,12 @@ export function registerMaterial(
   if (!validation.valid) {
     return { items: existing, errors: validation.errors }
   }
-  const nextNumber = existing.length + 1
+  // 목록 길이가 아니라 기존 최대 번호를 기준으로 발급해 삭제·정렬 후에도 ID가 충돌하지 않게 한다.
+  const maxNumber = existing.reduce((max, item) => {
+    const parsed = Number(item.id.replace(/^mat-/, ''))
+    return Number.isFinite(parsed) ? Math.max(max, parsed) : max
+  }, 0)
+  const nextNumber = maxNumber + 1
   const created: SurplusMaterial = {
     id: `mat-${String(nextNumber).padStart(3, '0')}`,
     name: input.name.trim(),

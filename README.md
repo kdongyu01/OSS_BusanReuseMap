@@ -20,7 +20,7 @@
 - **멀티 플랫폼 배포:** [GitHub Pages](https://kdongyu01.github.io/OSS_BusanReuseMap/), PR 프리뷰, Vercel/Netlify 설정, GCP Cloud Run 컨테이너 배포 및 `/health` 헬스체크
 - **Feature Flags·점진적 배포:** 4개 Feature Flag, 결정론적 A/B 테스트 및 이벤트 추적, Canary 1%→10%→50%→100% 롤아웃 및 자동 롤백
 - **Shift-Left 테스트:** Vitest 단위 테스트(커버리지 80% 이상 임계치 강제), TDD 핵심 기능 5개+, 레거시 파서 리팩토링, Playwright E2E
-- **Lean Startup 실험:** LLM 기반 10인 페르소나 시나리오 평가, 2주 A/B 테스트 지표 분석, Pivot/Persevere ADR
+- **Lean Startup 실험 파이프라인:** LLM 가상 페르소나 10인 시나리오, A/B 지표 리포트 자동화(현재 수치는 시뮬레이션 데이터), 잠정 Pivot/Persevere ADR
 
 ## 개발 및 검증
 

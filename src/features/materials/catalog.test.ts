@@ -5,7 +5,7 @@ import {
   validateMaterialInput,
 } from './catalog'
 
-describe('materials catalog (TDD #1)', () => {
+describe('materials catalog', () => {
   it('validates valid material input', () => {
     const result = validateMaterialInput({
       name: '스테인리스 판재 2T',
@@ -54,6 +54,39 @@ describe('materials catalog (TDD #1)', () => {
     expect(res.created?.id).toBe('mat-006')
     expect(res.created?.unit).toBe('개')
     expect(res.items).toHaveLength(INITIAL_SYNTHETIC_MATERIALS.length + 1)
+  })
+
+  it('rejects NaN coordinates that would otherwise bypass range checks', () => {
+    const result = validateMaterialInput({
+      name: '좌표 오류 자재',
+      type: 'steel',
+      condition: 'A',
+      quantity: 5,
+      unit: '개',
+      district: '센텀시티',
+      lat: Number.NaN,
+      lng: Number.NaN,
+      isPublic: true,
+    })
+    expect(result.valid).toBe(false)
+    expect(result.errors).toContain('부산권 좌표 범위를 벗어났습니다.')
+  })
+
+  it('issues a non-colliding id based on the max existing id, not list length', () => {
+    const sparse = INITIAL_SYNTHETIC_MATERIALS.filter((item) => item.id !== 'mat-002')
+    const res = registerMaterial(sparse, {
+      name: '재발급 ID 검증 자재',
+      type: 'wood',
+      condition: 'B',
+      quantity: 3,
+      unit: '장',
+      district: '센텀시티 일반산업단지',
+      lat: 35.17,
+      lng: 129.128,
+      isPublic: true,
+    })
+    expect(res.created?.id).toBe('mat-006')
+    expect(new Set(res.items.map((item) => item.id)).size).toBe(res.items.length)
   })
 
   it('returns existing list unchanged when validation fails', () => {

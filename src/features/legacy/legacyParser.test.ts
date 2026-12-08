@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseLegacyMaterialCsv } from './legacyParser'
 
-describe('legacy CSV parser refactoring safety (Week 12 optional)', () => {
+describe('legacy CSV parser refactoring safety', () => {
   it('parses valid rows while ignoring headers, blank lines, and malformed rows', () => {
     const csv = [
       'name,type,quantity,district',

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { INITIAL_SYNTHETIC_MATERIALS } from './catalog'
 import { computeBoundingBox, toMaterialGeoJson } from './geojson'
 
-describe('materials geojson (TDD #4)', () => {
+describe('materials geojson', () => {
   it('converts public materials to GeoJSON FeatureCollection with [lng, lat] order', () => {
     const geojson = toMaterialGeoJson(INITIAL_SYNTHETIC_MATERIALS)
     expect(geojson.type).toBe('FeatureCollection')

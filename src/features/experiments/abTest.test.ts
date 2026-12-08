@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { assignVariant, createExperimentTracker } from './abTest'
 
-describe('A/B testing and event tracking (Week 11)', () => {
+describe('A/B testing and event tracking', () => {
   it('consistently assigns the same variant to the same user', () => {
     const first = assignVariant('exp-match-card-v1', 'persona-01')
     const second = assignVariant('exp-match-card-v1', 'persona-01')
