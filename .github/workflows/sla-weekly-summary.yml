@@ -48,7 +48,7 @@ jobs:
           "
 
       - name: Upload weekly summary artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: weekly-sla-summary-${{ github.run_number }}
           path: artifacts/weekly-sla-summary.md

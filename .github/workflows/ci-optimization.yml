@@ -45,7 +45,7 @@ jobs:
         run: node scripts/render-ci-optimization.mjs
 
       - name: Upload comparison report
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v7
         with:
           name: ci-optimization-report
           path: artifacts/
