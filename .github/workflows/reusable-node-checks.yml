@@ -25,7 +25,7 @@ jobs:
       elapsed_seconds: ${{ steps.timer.outputs.elapsed_seconds }}
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Start timer
         run: node -e "require('fs').writeFileSync('.ci-start', String(Date.now()))"

@@ -29,7 +29,7 @@ jobs:
       app_changed: ${{ steps.filter.outputs.app_changed }}
     steps:
       - name: Checkout history
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           fetch-depth: 0
 
@@ -60,7 +60,7 @@ jobs:
       contents: read
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
         uses: ./.github/actions/setup-node-deps
