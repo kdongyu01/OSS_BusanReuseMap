@@ -5,12 +5,12 @@ test('사용자가 잔여자재를 필터링하고 신규 자재를 등록하며
   await expect(page.getByRole('heading', { name: '산업단지 잔여자재 재사용 지도' })).toBeVisible()
 
   await page.getByLabel('자재 유형').selectOption('steel')
-  await expect(page.getByText('아연도금 각파이프 50x50')).toBeVisible()
+  await expect(page.getByTestId('card-mat-001')).toContainText('아연도금 각파이프 50x50')
 
   await page.getByRole('button', { name: '재사용 매칭 요청' }).first().click()
   await expect(page.getByText('매칭 요청 기록됨')).toBeVisible()
 
   await page.getByLabel('등록 자재명').fill('E2E 테스트 철판 3T')
   await page.getByRole('button', { name: '자재 등록' }).click()
-  await expect(page.getByText('E2E 테스트 철판 3T')).toBeVisible()
+  await expect(page.getByTestId('card-mat-006')).toContainText('E2E 테스트 철판 3T')
 })
