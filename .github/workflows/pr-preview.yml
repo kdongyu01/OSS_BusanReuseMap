@@ -2,7 +2,7 @@ name: PR Preview Deployment
 
 on:
   pull_request:
-    types: [opened, synchronize, reopened, closed]
+    types: [opened, synchronize, reopened]
 
 permissions:
   contents: read
@@ -10,7 +10,6 @@ permissions:
 
 jobs:
   preview-build:
-    if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
@@ -35,16 +34,26 @@ jobs:
           path: dist/
           retention-days: 7
 
-      - name: Comment PR preview status
+      - name: Create or update PR preview comment
+        if: github.event.pull_request.head.repo.full_name == github.repository
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
           REPOSITORY: ${{ github.repository }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
-          BODY="### PR 프리뷰 빌드 완료 (#${PR_NUMBER})
+          MARKER="<!-- pr-preview-status -->"
+          BODY="${MARKER}
+          ### PR 프리뷰 빌드 완료 (#${PR_NUMBER})
           - 미리보기 아티팩트: \`pr-preview-${PR_NUMBER}\`
           - 실행 내역: ${RUN_URL}
           - 운영 라이브 URL: https://kdongyu01.github.io/OSS_BusanReuseMap/
           - Vercel/Netlify 연동 시 \`vercel.json\` 및 \`netlify.toml\` 설정으로 PR별 독립 프리뷰 URL이 자동 발급됩니다."
-          gh pr comment "$PR_NUMBER" --repo "$REPOSITORY" --body "$BODY"
+
+          EXISTING_ID=$(gh api "repos/${REPOSITORY}/issues/${PR_NUMBER}/comments" --jq ".[] | select(.body | contains(\"${MARKER}\")) | .id" | head -n 1)
+          if [ -n "$EXISTING_ID" ]; then
+            gh api --method PATCH "repos/${REPOSITORY}/issues/comments/${EXISTING_ID}" -f body="$BODY"
+          else
+            gh pr comment "$PR_NUMBER" --repo "$REPOSITORY" --body "$BODY"
+          fi

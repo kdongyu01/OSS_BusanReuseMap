@@ -26,5 +26,5 @@
 ## 3. Dependabot 정책 및 보안 스캔 자동화
 
 - `.github/dependabot.yml`: npm(루트 및 `packages/material-matching`), `github-actions`, `docker` 에코시스템에 대해 매주 월요일 스케줄과 `minor`/`patch` 그룹화 적용
-- `.github/workflows/dependabot-auto-merge.yml`: Dependabot의 `minor`/`patch` PR이 CI를 통과하면 자동 승인·스쿼시 머지 활성화
+- `.github/workflows/dependabot-auto-merge.yml`: Dependabot의 `minor`/`patch` PR에 대해 `gh pr merge --auto --squash`로 자동 병합을 예약합니다. 저장소 설정에서 자동 병합(Allow auto-merge)과 `main` 필수 상태 검사를 켜야 CI 통과 후에만 병합되며, `major` 업데이트는 수동 검토합니다.
 - `.github/workflows/security-scan.yml`: `npm audit --json` 결과를 Markdown/JSON 리포트 Artifact로 업로드하고, High/Critical 취약점 발견 시 GitHub Issue를 자동 생성·갱신

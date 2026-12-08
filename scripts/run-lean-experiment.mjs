@@ -195,6 +195,8 @@ await writeFile(
 const abReport = {
   generated_at: new Date().toISOString(),
   experiment_id: 'exp-match-card-v1',
+  data_origin: 'simulation',
+  data_origin_note: '고정 전환율 가정으로 생성한 시뮬레이션 데이터이며 실제 운영 결과가 아님',
   feature_flag: 'abMatchCardLayout',
   duration_days: 14,
   summary: {
@@ -213,7 +215,9 @@ await writeFile(
 )
 
 const md = [
-  '# Lean Startup 2주 A/B 테스트 및 10인 페르소나 실험 리포트',
+  '# Lean Startup 실험 파이프라인 리포트 (시뮬레이션 데이터)',
+  '',
+  '> 주의: 이 리포트의 A/B 수치는 `scripts/run-lean-experiment.mjs`에 고정된 전환율 가정으로 생성한 **시뮬레이션 결과**이며 실제 2주 운영 결과가 아닙니다. 실제 사용자 트래픽이 확보되기 전까지 통계적 유의성이나 제품 성과의 근거로 사용하지 않습니다.',
   '',
   `- 실험 ID: \`${abReport.experiment_id}\` (Feature Flag: \`${abReport.feature_flag}\`)`,
   `- 운영 기간: ${abReport.duration_days}일 (2주)`,
@@ -227,11 +231,11 @@ const md = [
   `| Treatment (매칭 점수 배지·강조 CTA) | ${treatmentSummary.impressions} | ${treatmentSummary.filterApplied} (${treatmentSummary.filterRatePercent}%) | ${treatmentSummary.matchRequested} (${treatmentSummary.conversionRatePercent}%) |`,
   '',
   `- 상대 전환율 개선: **+${relativeLiftPercent}%**`,
-  `- 통계 검정(Two-proportion z-test): **z = ${zScore}** (${Math.abs(zScore) >= 1.96 ? '95% 신뢰수준에서 통계적으로 유의함' : '추가 표본 필요'})`,
+  `- 시뮬레이션 z-score(참고용): **${zScore}** — 고정 전환율 가정에서 나온 값이므로 실제 통계적 유의성 주장에 사용하지 않음`,
   '',
   '## 결정 요약',
   '',
-  '- 핵심 가치(자재 탐색·매칭 점수 제공)는 목표 기준을 충족하므로 **Persevere(지속 추진)** 결정.',
+  '- 파이프라인 검증 기준으로 핵심 가치(자재 탐색·매칭 점수 제공)를 **잠정적으로 유지(Persevere)** 하되, 실제 사용자 데이터로 재검증한다.',
   '- 단, 10인 페르소나에서 반복 제기된 **모바일 사용성·사진 첨부·상차/연락 안내** 3건은 다음 스프린트 필수 개선 백로그로 반영 (`docs/adr/0002-pivot-or-persevere.md`).',
 ].join('\n')
 

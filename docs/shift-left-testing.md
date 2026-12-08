@@ -4,6 +4,7 @@
 
 - 테스트 러너: Vitest (`vitest.config.ts`, `@vitest/coverage-v8`)
 - 커버리지 임계치: `lines >= 80%`, `functions >= 80%`, `branches >= 80%`, `statements >= 80%`
+- 측정 범위: `src/app.ts`와 `src/features/**` 로직 모듈입니다. React 화면(`src/ReuseMapApp.tsx`)과 `scripts/`는 커버리지 대상이 아니며 Playwright E2E로 핵심 흐름을 검증합니다.
 - CI 자동 실행: `.github/workflows/reusable-node-checks.yml`에서 `npm run test:coverage` 실행으로 기준 미달 시 PR 병합을 차단합니다.
 
 ## 2. TDD (Red-Green-Refactor) 핵심 기능 5개 이상 구현

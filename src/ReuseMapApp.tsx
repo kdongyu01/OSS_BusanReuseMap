@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { projectName, projectStatus } from './app'
 import { assignVariant, createExperimentTracker } from './features/experiments/abTest'
 import {
@@ -36,10 +36,16 @@ export function App() {
   const [typeFilter, setTypeFilter] = useState<MaterialType | 'all'>('all')
   const [conditionFilter, setConditionFilter] = useState<MaterialCondition | 'all'>('all')
   const [manualFlags, setManualFlags] = useState<Partial<Record<FlagKey, boolean>>>({})
-  const [eventCount, setEventCount] = useState(() => {
+  const [eventCount, setEventCount] = useState(0)
+  const initialImpressionTracked = useRef(false)
+
+  useEffect(() => {
+    // StrictMode 개발 모드의 이중 effect 실행에서도 첫 노출 이벤트는 1회만 기록한다.
+    if (initialImpressionTracked.current) return
+    initialImpressionTracked.current = true
     tracker.track('centum-user-01', 'impression')
-    return tracker.getEvents().length
-  })
+    setEventCount(tracker.getEvents().length)
+  }, [])
 
   const [newName, setNewName] = useState('')
   const [newType, setNewType] = useState<MaterialType>('steel')
@@ -63,7 +69,10 @@ export function App() {
     [userId, envOverrides, manualFlags],
   )
 
-  const variant = useMemo(() => assignVariant(EXPERIMENT_ID, userId), [userId])
+  const variant = useMemo(
+    () => (flags.abMatchCardLayout ? assignVariant(EXPERIMENT_ID, userId) : 'control'),
+    [flags.abMatchCardLayout, userId],
+  )
 
   const filtered = useMemo(
     () =>
@@ -78,11 +87,12 @@ export function App() {
   const geojson = useMemo(() => toMaterialGeoJson(filtered), [filtered])
 
   const matchRanks = useMemo(() => {
-    const targetType: MaterialType = typeFilter === 'all' ? 'steel' : typeFilter
+    // 유형을 선택하지 않으면 필요 자재 조건이 없으므로 임의 유형 기준 점수를 만들지 않는다.
+    if (typeFilter === 'all') return new Map<string, number>()
     return new Map(
       rankMatchCandidates(
         filtered,
-        { type: targetType, minCondition: 'B', minQuantity: 10, preferredDistrict: '센텀시티' },
+        { type: typeFilter, minCondition: 'B', minQuantity: 10, preferredDistrict: '센텀시티' },
         0,
       ).map((item) => [item.material.id, item.score]),
     )
@@ -153,9 +163,11 @@ export function App() {
             <input
               aria-label="사용자 ID"
               value={userId}
-              onChange={(e) => {
-                setUserId(e.target.value)
-                tracker.track(e.target.value, 'impression')
+              onChange={(e) => setUserId(e.target.value)}
+              onBlur={(e) => {
+                const committedId = e.target.value.trim()
+                if (!committedId) return
+                tracker.track(committedId, 'impression')
                 setEventCount(tracker.getEvents().length)
               }}
             />
@@ -224,12 +236,12 @@ export function App() {
 
         <ul className={`material-grid ${variant === 'treatment' ? 'treatment-grid' : ''}`}>
           {filtered.map((item) => {
-            const score = matchRanks.get(item.id) ?? 0
+            const score = matchRanks.get(item.id)
             return (
               <li key={item.id} className="material-card" data-testid={`card-${item.id}`}>
                 <div className="card-head">
                   <strong>{item.name}</strong>
-                  {flags.matchScoreBadge && (
+                  {flags.matchScoreBadge && score !== undefined && (
                     <span className="score-badge">매칭 {score}점</span>
                   )}
                 </div>

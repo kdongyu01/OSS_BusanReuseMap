@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { INITIAL_SYNTHETIC_MATERIALS } from './catalog'
 import { filterMaterials } from './filter'
 
-describe('materials filter (TDD #2)', () => {
+describe('materials filter', () => {
   it('filters by type, condition, and minQuantity', () => {
     const results = filterMaterials(INITIAL_SYNTHETIC_MATERIALS, {
       type: 'steel',

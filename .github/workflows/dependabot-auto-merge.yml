@@ -1,7 +1,7 @@
 name: Dependabot auto-merge policy
 
 on:
-  pull_request:
+  pull_request_target:
 
 permissions:
   contents: write
@@ -24,5 +24,5 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR_URL: ${{ github.event.pull_request.html_url }}
         run: |
-          gh pr review --approve "$PR_URL"
+          # 브랜치 보호의 필수 상태 검사(build)를 통과한 뒤에만 자동 스쿼시 병합된다.
           gh pr merge --auto --squash "$PR_URL"

@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { INITIAL_SYNTHETIC_MATERIALS } from './catalog'
 import { calculateMatchScore, rankMatchCandidates } from './matching'
 
-describe('materials matching (TDD #3)', () => {
+describe('materials matching', () => {
   it('scores 100 for exact type, condition, quantity, and preferred district match', () => {
     const result = calculateMatchScore(
       { type: 'steel', minCondition: 'A', minQuantity: 20, preferredDistrict: '센텀시티' },

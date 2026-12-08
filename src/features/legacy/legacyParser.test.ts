@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseLegacyMaterialCsv } from './legacyParser'
 
-describe('legacy CSV parser refactoring safety (Week 12 optional)', () => {
+describe('legacy CSV parser refactoring safety', () => {
   it('parses valid rows while ignoring headers, blank lines, and malformed rows', () => {
     const csv = [
       'name,type,quantity,district',
@@ -15,6 +15,17 @@ describe('legacy CSV parser refactoring safety (Week 12 optional)', () => {
     expect(parseLegacyMaterialCsv(csv)).toEqual([
       { name: '아연각관', type: 'steel', quantity: 30, district: '센텀시티' },
       { name: '합판18T', type: 'wood', quantity: 15, district: '해운대' },
+    ])
+  })
+
+  it('preserves commas and escaped quotes inside quoted CSV fields', () => {
+    const csv = [
+      'name,type,quantity,district',
+      '"아연 ""특수"" 각관",steel,12,"센텀시티, 해운대구"',
+    ].join('\n')
+
+    expect(parseLegacyMaterialCsv(csv)).toEqual([
+      { name: '아연 "특수" 각관', type: 'steel', quantity: 12, district: '센텀시티, 해운대구' },
     ])
   })
 

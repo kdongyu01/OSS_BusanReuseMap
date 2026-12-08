@@ -7,7 +7,7 @@ import {
   parseEnvOverrides,
 } from './featureFlags'
 
-describe('feature flags (TDD #5 & Week 11)', () => {
+describe('feature flags', () => {
   it('parses environment overrides accurately', () => {
     const overrides = parseEnvOverrides({
       VITE_FLAG_MAP_VIEW: 'false',
