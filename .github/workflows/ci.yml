@@ -1,6 +1,7 @@
 name: CI and deploy
 
 on:
+  workflow_dispatch:
   pull_request:
   push:
     branches: [main]
@@ -106,6 +107,9 @@ jobs:
         uses: actions/upload-pages-artifact@v3
         with:
           path: dist/
+
+      - name: Wait for artifact metadata propagation
+        run: sleep 3
 
       - name: Deploy to GitHub Pages
         id: deployment
