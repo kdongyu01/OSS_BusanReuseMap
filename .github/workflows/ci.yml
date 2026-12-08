@@ -31,13 +31,21 @@ jobs:
       - name: Checkout history
         uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          fetch-depth: 0
 
       - name: Detect application changes
         id: filter
         shell: bash
+        env:
+          BEFORE_SHA: ${{ github.event.before }}
+          AFTER_SHA: ${{ github.sha }}
         run: |
-          if git diff --name-only HEAD^ HEAD | grep -Eq '^(src/|public/|package(-lock)?\.json$|vite\.config\.ts$|index\.html$)'; then
+          if [ -z "$BEFORE_SHA" ] || [ "$BEFORE_SHA" = "0000000000000000000000000000000000000000" ]; then
+            DIFF_RANGE="HEAD^ HEAD"
+          else
+            DIFF_RANGE="$BEFORE_SHA $AFTER_SHA"
+          fi
+          if git diff --name-only $DIFF_RANGE | grep -Eq '^(src/|public/|package(-lock)?\.json$|vite\.config\.ts$|index\.html$)'; then
             echo "app_changed=true" >> "$GITHUB_OUTPUT"
           else
             echo "app_changed=false" >> "$GITHUB_OUTPUT"

@@ -1,19 +1,30 @@
-# GitHub Packages 실습
+# GitHub Packages, Docker 및 의존성 보안 자동화
 
-## 패키지
+## 1. npm 패키지 배포 및 버전 업데이트
 
-`@kdongyu01/oss-busan-reuse-utils`는 잔여자재 매칭에 필요한 순수 함수를 별도 npm 패키지로 분리한 패키지 배포 실습 대상입니다.
+- 패키지명: `@kdongyu01/oss-busan-reuse-utils` (`packages/material-matching/`)
+- Workflow: `.github/workflows/package-publish.yml`
+- 실행 트리거: `workflow_dispatch` 또는 `package-v*` 태그 push
+- 버전 업데이트 절차(`1.0.0 -> 1.0.1`):
+  1. `packages/material-matching/package.json`을 `1.0.0`으로 배포(`git tag package-v1.0.0 && git push origin package-v1.0.0`)
+  2. 패치 변경 후 버전을 `1.0.1`로 업데이트(`npm version patch --prefix packages/material-matching`)
+  3. `package-v1.0.1` 태그 push 또는 Workflow 수동 실행으로 재배포 검증
 
-## 실행
+## 2. Docker 이미지 자동 빌드·푸시 및 로컬 검증
 
-Workflow 파일은 `.github/workflows/package-publish.yml`입니다.
+- 설정 파일: `Dockerfile` (Node 22 멀티스테이지 빌드 + Nginx 1.27 + `/health` 헬스체크), `nginx.conf`, `.dockerignore`
+- Workflow: `.github/workflows/docker-publish.yml`
+- 레지스트리: `ghcr.io/kdongyu01/oss-busan-reuse-map`
+- 로컬 실행 검증 명령:
+  ```bash
+  docker build -t oss-busan-reuse-map:local .
+  docker run -d --name reuse-map -p 8080:8080 oss-busan-reuse-map:local
+  curl http://127.0.0.1:8080/health
+  docker rm -f reuse-map
+  ```
 
-- 수동 실행: GitHub Actions에서 `Publish npm package` 실행
-- 태그 실행: `package-v0.1.0`과 같은 태그 push
-- 인증: 저장소의 기본 `GITHUB_TOKEN`을 `NODE_AUTH_TOKEN`으로 주입
+## 3. Dependabot 정책 및 보안 스캔 자동화
 
-첫 publish 전에는 GitHub Packages의 npm 패키지 공개 범위와 계정·저장소 권한을 공식 문서에서 확인해야 합니다. 토큰을 코드나 `.npmrc`에 저장하지 않습니다.
-
-## 범위와 한계
-
-이 패키지는 서비스 운영의 필수 의존성이 아닙니다. 패키지 저장 용량이나 무료 정책이 변경되거나 공개 설정이 맞지 않을 경우, 로컬 `src/` 함수로 되돌려도 MVP 기능에는 영향이 없도록 설계했습니다.
+- `.github/dependabot.yml`: npm(루트 및 `packages/material-matching`), `github-actions`, `docker` 에코시스템에 대해 매주 월요일 스케줄과 `minor`/`patch` 그룹화 적용
+- `.github/workflows/dependabot-auto-merge.yml`: Dependabot의 `minor`/`patch` PR이 CI를 통과하면 자동 승인·스쿼시 머지 활성화
+- `.github/workflows/security-scan.yml`: `npm audit --json` 결과를 Markdown/JSON 리포트 Artifact로 업로드하고, High/Critical 취약점 발견 시 GitHub Issue를 자동 생성·갱신

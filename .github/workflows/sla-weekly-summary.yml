@@ -1,0 +1,55 @@
+name: SLA tracking and weekly summary
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 2 * * 1'
+
+permissions:
+  contents: read
+  issues: read
+  pull-requests: read
+
+jobs:
+  weekly-summary:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Track 7-day SLA and generate weekly summary
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPOSITORY: ${{ github.repository }}
+        run: |
+          mkdir -p artifacts
+          node -e "
+            const { execSync } = require('node:child_process');
+            const fs = require('node:fs');
+            const repo = process.env.REPOSITORY;
+            const issues = JSON.parse(execSync('gh issue list --repo ' + repo + ' --state open --limit 100 --json number,title,createdAt,comments,labels').toString());
+            const now = Date.now();
+            const slaDays = 7;
+            const breached = issues.filter(i => {
+              const ageDays = (now - new Date(i.createdAt).getTime()) / (1000 * 60 * 60 * 24);
+              return ageDays >= slaDays && i.comments.length === 0;
+            });
+            const lines = [
+              '# 주간 비동기 협업 및 SLA 요약',
+              '',
+              '- 생성 시각: ' + new Date().toISOString(),
+              '- 열린 Issue 수: ' + issues.length,
+              '- 7일 SLA 무응답 초과 Issue 수: ' + breached.length,
+              '',
+              '## SLA 확인 필요 목록',
+              ...(breached.length === 0 ? ['- 없음'] : breached.map(i => '- #' + i.number + ' ' + i.title))
+            ];
+            fs.writeFileSync('artifacts/weekly-sla-summary.md', lines.join('\n') + '\n');
+          "
+
+      - name: Upload weekly summary artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: weekly-sla-summary-${{ github.run_number }}
+          path: artifacts/weekly-sla-summary.md
+          retention-days: 30

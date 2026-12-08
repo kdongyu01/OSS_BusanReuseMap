@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from 'node:fs/promises'
 
-const repository = process.env.GITHUB_REPOSITORY
+const repository = process.env.GITHUB_REPOSITORY ?? 'kdongyu01/OSS_BusanReuseMap'
 const token = process.env.GITHUB_TOKEN
 const apiUrl = process.env.GITHUB_API_URL ?? 'https://api.github.com'
 const days = Number(process.env.DORA_DAYS ?? 30)
@@ -68,6 +68,8 @@ function metric(value, unit, sampleSize, note) {
 function createReport({ leadTimeHours, deploymentCount, recoveryHours, incidentCount }) {
   const leadTime = average(leadTimeHours)
   const recovery = average(recoveryHours)
+  const weeks = Math.max(days / 7, 1)
+  const deploymentsPerWeek = Number((deploymentCount / weeks).toFixed(2))
   const changeFailureRate = deploymentCount === 0
     ? null
     : Number(((incidentCount / deploymentCount) * 100).toFixed(2))
@@ -78,15 +80,15 @@ function createReport({ leadTimeHours, deploymentCount, recoveryHours, incidentC
     window_days: days,
     methodology: {
       lead_time: 'Merged pull request의 첫 commit부터 merge까지의 평균 시간',
-      deployment_frequency: '성공 상태인 GitHub deployment 수를 기간으로 나눈 값',
+      deployment_frequency: '기간 내 성공 상태인 GitHub deployment 수 및 주당 배포 빈도',
       mttr: 'incident 라벨 Issue 생성부터 종료까지의 평균 시간',
-      change_failure_rate: 'incident 라벨 Issue 수를 성공 배포 수로 나눈 추정 비율',
+      change_failure_rate: '기간 내 생성된 incident 라벨 Issue 수를 성공 배포 수로 나눈 추정 비율',
     },
     metrics: {
       lead_time_for_changes: metric(leadTime, 'hours', leadTimeHours.length, '실제 배포 성공 시간 대신 PR merge 기록을 사용한 기준선'),
-      deployment_frequency: metric(deploymentCount, 'deployments', deploymentCount, '성공한 deployment 기록 기준'),
+      deployment_frequency: metric(deploymentsPerWeek, 'deployments/week', deploymentCount, `최근 ${days}일간 성공 배포 ${deploymentCount}건 기준`),
       mean_time_to_recovery: metric(recovery, 'hours', recoveryHours.length, 'incident 라벨 Issue가 종료된 경우만 계산'),
-      change_failure_rate: metric(changeFailureRate, 'percent', incidentCount, 'incident와 deployment의 직접 연결이 없어 추정치'),
+      change_failure_rate: metric(changeFailureRate, 'percent', incidentCount, '기간 내 생성된 전체 incident 이슈 기준 추정치'),
     },
   }
 }
@@ -119,15 +121,16 @@ async function collect() {
     if (statuses.some((status) => status.state === 'success')) successfulDeployments.push(deployment)
   }
 
-  const recoveryHours = incidents
-    .filter((issue) => issue.closed_at && new Date(issue.created_at).getTime() >= cutoff)
+  const incidentsInWindow = incidents.filter((issue) => new Date(issue.created_at).getTime() >= cutoff)
+  const recoveryHours = incidentsInWindow
+    .filter((issue) => issue.closed_at)
     .map((issue) => hoursBetween(issue.created_at, issue.closed_at))
 
   return createReport({
     leadTimeHours,
     deploymentCount: successfulDeployments.length,
     recoveryHours,
-    incidentCount: recoveryHours.length,
+    incidentCount: incidentsInWindow.length,
   })
 }
 

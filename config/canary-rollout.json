@@ -1,0 +1,15 @@
+{
+  "service": "oss-busan-reuse-map",
+  "feature": "abMatchCardLayout",
+  "stages": [1, 10, 50, 100],
+  "healthcheckEndpoint": "/health",
+  "thresholds": {
+    "maxErrorRatePercent": 2.0,
+    "maxP95LatencyMs": 500
+  },
+  "rollbackPolicy": {
+    "automatic": true,
+    "targetTrafficPercent": 0,
+    "notifyChannel": "GitHub Actions Summary & Issue"
+  }
+}
