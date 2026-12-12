@@ -49,4 +49,20 @@ describe('feature flags', () => {
     expect(flags.quickRegisterForm).toBe(true)
     expect(flags.abMatchCardLayout).toBe(true)
   })
+
+  it('enforces allowedSegments before applying rollout percentage', () => {
+    const segmentRestrictedConfig = {
+      ...DEFAULT_FLAG_CONFIG,
+      matchScoreBadge: {
+        ...DEFAULT_FLAG_CONFIG.matchScoreBadge,
+        rolloutPercentage: 100,
+        allowedSegments: ['pilot', 'internal'],
+      },
+    }
+
+    expect(evaluateFlag('matchScoreBadge', { userId: 'public-user', segment: 'public' }, segmentRestrictedConfig)).toBe(false)
+    expect(evaluateFlag('matchScoreBadge', { userId: 'no-segment-user' }, segmentRestrictedConfig)).toBe(false)
+    expect(evaluateFlag('matchScoreBadge', { userId: 'pilot-user', segment: 'pilot' }, segmentRestrictedConfig)).toBe(true)
+    expect(evaluateFlag('matchScoreBadge', { userId: 'centum-admin', segment: 'public' }, segmentRestrictedConfig)).toBe(true)
+  })
 })

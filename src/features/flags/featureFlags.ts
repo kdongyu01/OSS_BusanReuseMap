@@ -82,8 +82,8 @@ export function evaluateFlag(
   const rule = config[key]
   if (!rule || !rule.enabled) return false
   if (rule.allowedUsers.includes(user.userId)) return true
-  if (user.segment && rule.allowedSegments.includes(user.segment) && rule.rolloutPercentage >= 100) {
-    return true
+  if (rule.allowedSegments.length > 0 && (!user.segment || !rule.allowedSegments.includes(user.segment))) {
+    return false
   }
   if (rule.rolloutPercentage <= 0) return false
   if (rule.rolloutPercentage >= 100) return true
